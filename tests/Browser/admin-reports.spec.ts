@@ -27,6 +27,8 @@ test('reports menu opens category, payments, and custom questions reports', asyn
     await page.getByTestId('reports-card-categories').click();
     await expect(page.getByTestId('reports-categories-page')).toBeVisible();
     await expect(page.getByTestId('reports-categories-summary')).toBeVisible();
+    await expect(page.getByTestId('reports-categories-paid')).toBeVisible();
+    await expect(page.getByTestId('reports-categories-paid-count')).toBeVisible();
 
     await page.goto('/admin/reports/payments');
     await expect(page.getByTestId('reports-payments-page')).toBeVisible();
@@ -57,4 +59,8 @@ test('registrations list does not show Progress column', async ({ page }, testIn
     if (await table.count()) {
         await expect(table.locator('thead')).not.toContainText('Progress');
     }
+
+    await expect(page.getByTestId('paid-stat-card')).toBeVisible();
+    await expect(page.getByTestId('paid-stat-count')).toBeVisible();
+    await expect(page.locator('#payment_status option[value="overpaid"]')).toHaveText('Excess payment');
 });

@@ -50,11 +50,16 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-lg shadow-sm p-6">
+    <div class="bg-white rounded-lg shadow-sm p-6" data-testid="paid-stat-card">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm text-gray-600">Paid</p>
-                <p class="text-2xl font-bold text-green-600">{{ $statistics['paid'] }}</p>
+                <p class="text-2xl font-bold text-green-600" data-testid="paid-stat-count">{{ $statistics['paid'] }}</p>
+                @if(($statistics['excess_payment'] ?? 0) > 0)
+                    <p class="mt-1 text-xs text-gray-500" data-testid="paid-stat-excess">
+                        {{ $statistics['excess_payment'] }} with excess payment
+                    </p>
+                @endif
             </div>
             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,6 +163,7 @@
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                 <option value="">All Statuses</option>
                 <option value="paid" {{ ($filters['payment_status'] ?? '') == 'paid' ? 'selected' : '' }}>Paid</option>
+                <option value="overpaid" {{ ($filters['payment_status'] ?? '') == 'overpaid' ? 'selected' : '' }}>Excess payment</option>
                 <option value="partially_paid" {{ ($filters['payment_status'] ?? '') == 'partially_paid' ? 'selected' : '' }}>Partially Paid</option>
                 <option value="pending" {{ ($filters['payment_status'] ?? '') == 'pending' ? 'selected' : '' }}>Pending</option>
                 <option value="failed" {{ ($filters['payment_status'] ?? '') == 'failed' ? 'selected' : '' }}>Failed</option>

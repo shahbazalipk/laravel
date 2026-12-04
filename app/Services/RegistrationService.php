@@ -7,6 +7,7 @@ use App\Models\RegistrationCategory;
 use App\Models\RegistrationStatus;
 use App\Models\Event;
 use App\Models\Membership;
+use App\Payments\Enums\RegistrationPaymentSummaryStatus;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -373,8 +374,8 @@ class RegistrationService
             $query->where('registration_status_id', $filters['status_id']);
         }
 
-        if (isset($filters['payment_status'])) {
-            $query->where('payment_status', $filters['payment_status']);
+        if (isset($filters['payment_status']) && $filters['payment_status'] !== '') {
+            $query->filterByPaymentStatus((string) $filters['payment_status']);
         }
 
         if (isset($filters['registration_type'])) {
@@ -405,9 +406,15 @@ class RegistrationService
      */
     public function getStatistics(): array
     {
+        $excessPayment = Registration::where(
+            'payment_status',
+            RegistrationPaymentSummaryStatus::Overpaid->value
+        )->count();
+
         return [
             'total' => Registration::count(),
-            'paid' => Registration::where('payment_status', 'paid')->count(),
+            'paid' => Registration::paid()->count(),
+            'excess_payment' => $excessPayment,
             'pending' => Registration::where('payment_status', 'pending')->count(),
             'checked_in' => Registration::where('checked_in', true)->count(),
             'by_category' => Registration::select('registration_category_id', DB::raw('count(*) as count'))
@@ -417,7 +424,7 @@ class RegistrationService
             'by_type' => Registration::select('registration_type', DB::raw('count(*) as count'))
                 ->groupBy('registration_type')
                 ->get(),
-            'revenue' => Registration::where('payment_status', 'paid')->sum('total_amount'),
+            'revenue' => Registration::paid()->sum('total_amount'),
         ];
     }
 }

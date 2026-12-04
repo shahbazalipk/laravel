@@ -41,9 +41,14 @@
             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Revenue</p>
             <p class="mt-2 text-3xl font-bold text-indigo-700">{{ number_format($report['totals']['revenue'], 2) }} <span class="text-base font-medium">{{ $currency }}</span></p>
         </div>
-        <div class="rounded-xl bg-white p-5 shadow-sm">
+        <div class="rounded-xl bg-white p-5 shadow-sm" data-testid="reports-categories-paid">
             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Paid</p>
-            <p class="mt-2 text-3xl font-bold text-emerald-700">{{ number_format($report['totals']['paid_count']) }}</p>
+            <p class="mt-2 text-3xl font-bold text-emerald-700" data-testid="reports-categories-paid-count">{{ number_format($report['totals']['paid_count']) }}</p>
+            @if(($report['totals']['excess_payment_count'] ?? 0) > 0)
+                <p class="mt-1 text-xs text-gray-500" data-testid="reports-categories-paid-excess">
+                    {{ number_format($report['totals']['excess_payment_count']) }} with excess payment
+                </p>
+            @endif
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Pending</p>

@@ -150,7 +150,7 @@ class AdminRegistrationListingService
             $query->where('registration_status_id', $registrationFilters['status_id']);
         }
         if (!empty($registrationFilters['payment_status'])) {
-            $query->where('payment_status', $registrationFilters['payment_status']);
+            $query->filterByPaymentStatus((string) $registrationFilters['payment_status']);
         }
         if (!empty($registrationFilters['registration_type'])) {
             $query->where('registration_type', $registrationFilters['registration_type']);

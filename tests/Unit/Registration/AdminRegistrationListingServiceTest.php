@@ -243,4 +243,88 @@ class AdminRegistrationListingServiceTest extends TestCase
         $this->assertSame('partial@example.com', $results->first()->email);
         $this->assertSame('partially_paid', $results->first()->paymentStatus);
     }
+
+    #[Test]
+    public function paid_filter_includes_excess_payment_registrations(): void
+    {
+        Registration::query()->create([
+            'event_id' => 1,
+            'org_id' => 1,
+            'registration_number' => 'REG-PAID',
+            'first_name' => 'Fully',
+            'last_name' => 'Paid',
+            'email' => 'paid@example.com',
+            'registration_type' => 'individual',
+            'payment_status' => 'paid',
+        ]);
+        Registration::query()->create([
+            'event_id' => 1,
+            'org_id' => 1,
+            'registration_number' => 'REG-EXCESS',
+            'first_name' => 'Excess',
+            'last_name' => 'Paid',
+            'email' => 'excess@example.com',
+            'registration_type' => 'individual',
+            'payment_status' => 'overpaid',
+        ]);
+        Registration::query()->create([
+            'event_id' => 1,
+            'org_id' => 1,
+            'registration_number' => 'REG-PENDING',
+            'first_name' => 'Still',
+            'last_name' => 'Pending',
+            'email' => 'pending@example.com',
+            'registration_type' => 'individual',
+            'payment_status' => 'pending',
+        ]);
+
+        $service = new AdminRegistrationListingService(app(RegistrationService::class));
+
+        $paid = $service->paginate([
+            'stage' => 'registered',
+            'payment_status' => 'paid',
+        ]);
+        $this->assertSame(2, $paid->total());
+        $this->assertEqualsCanonicalizing(
+            ['paid@example.com', 'excess@example.com'],
+            $paid->getCollection()->pluck('email')->all()
+        );
+
+        $excessOnly = $service->paginate([
+            'stage' => 'registered',
+            'payment_status' => 'overpaid',
+        ]);
+        $this->assertSame(1, $excessOnly->total());
+        $this->assertSame('excess@example.com', $excessOnly->first()->email);
+    }
+
+    #[Test]
+    public function statistics_count_excess_payment_within_paid_total(): void
+    {
+        Registration::query()->create([
+            'event_id' => 1,
+            'org_id' => 1,
+            'registration_number' => 'REG-PAID',
+            'first_name' => 'Fully',
+            'last_name' => 'Paid',
+            'email' => 'paid@example.com',
+            'registration_type' => 'individual',
+            'payment_status' => 'paid',
+        ]);
+        Registration::query()->create([
+            'event_id' => 1,
+            'org_id' => 1,
+            'registration_number' => 'REG-EXCESS',
+            'first_name' => 'Excess',
+            'last_name' => 'Paid',
+            'email' => 'excess@example.com',
+            'registration_type' => 'individual',
+            'payment_status' => 'overpaid',
+        ]);
+
+        $stats = (new AdminRegistrationListingService(app(RegistrationService::class)))->statistics();
+
+        $this->assertSame(2, $stats['paid']);
+        $this->assertSame(1, $stats['excess_payment']);
+    }
 }

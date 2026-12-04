@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Forms\Models\CustomFormResponse;
+use App\Payments\Enums\RegistrationPaymentSummaryStatus;
 use App\Traits\HasEventScope;
 use App\Traits\HasHashedRoutes;
 use Illuminate\Database\Eloquent\Model;
@@ -167,7 +168,20 @@ class Registration extends Model
 
     public function scopePaid($query)
     {
-        return $query->whereIn('payment_status', ['paid', 'overpaid']);
+        return $query->whereIn('payment_status', RegistrationPaymentSummaryStatus::settledPaidValues());
+    }
+
+    /**
+     * Apply list/report payment-status filters.
+     * "paid" includes excess-payment (overpaid) so operational Paid totals stay consistent.
+     */
+    public function scopeFilterByPaymentStatus($query, string $status)
+    {
+        if ($status === RegistrationPaymentSummaryStatus::Paid->value) {
+            return $query->paid();
+        }
+
+        return $query->where('payment_status', $status);
     }
 
     public function scopePending($query)

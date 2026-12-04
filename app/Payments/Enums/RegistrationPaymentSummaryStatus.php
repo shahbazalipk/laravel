@@ -18,11 +18,26 @@ enum RegistrationPaymentSummaryStatus: string
             self::Pending => 'Pending',
             self::PartiallyPaid => 'Partially Paid',
             self::Paid => 'Paid',
-            self::Overpaid => 'Overpaid',
+            self::Overpaid => 'Excess payment',
             self::PartiallyRefunded => 'Partially Refunded',
             self::Refunded => 'Refunded',
             self::Failed => 'Failed',
         };
+    }
+
+    /**
+     * Statuses that count as fully paid for operational totals.
+     *
+     * @return list<string>
+     */
+    public static function settledPaidValues(): array
+    {
+        return [self::Paid->value, self::Overpaid->value];
+    }
+
+    public function isSettledPaid(): bool
+    {
+        return in_array($this, [self::Paid, self::Overpaid], true);
     }
 
     public function badgeClasses(): string

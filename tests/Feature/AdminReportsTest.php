@@ -276,6 +276,35 @@ class AdminReportsTest extends TestCase
     }
 
     #[Test]
+    public function category_report_counts_excess_payment_inside_paid_and_shows_subtitle(): void
+    {
+        Registration::query()->create([
+            'event_id' => 1,
+            'org_id' => 1,
+            'registration_category_id' => $this->paidCategory->id,
+            'registration_number' => 'REG-EXCESS',
+            'first_name' => 'Excess',
+            'last_name' => 'User',
+            'email' => 'excess@example.com',
+            'base_price' => 1000,
+            'tax_amount' => 50,
+            'total_amount' => 1050,
+            'discount_amount' => 0,
+            'currency' => 'AED',
+            'payment_status' => 'overpaid',
+            'checked_in' => false,
+            'created_at' => now()->subMinutes(30),
+        ]);
+
+        $this->actingAsAdmin()
+            ->get(route('admin.reports.categories'))
+            ->assertOk()
+            ->assertSee('data-testid="reports-categories-paid-count"', false)
+            ->assertSee('data-testid="reports-categories-paid-excess"', false)
+            ->assertSee('1 with excess payment');
+    }
+
+    #[Test]
     public function payments_report_and_csv_exports_work(): void
     {
         $this->actingAsAdmin()
